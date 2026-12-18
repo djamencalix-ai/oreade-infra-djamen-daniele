@@ -1,0 +1,8 @@
+n1 - Nombre de noeuds actifs
+2
+n2 - Nombre de noeuds actifs
+2
+n1 - VIP locale
+0
+n2 - VIP locale
+1

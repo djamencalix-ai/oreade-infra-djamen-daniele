@@ -1,0 +1,4 @@
+---
+zabbix_server_ip: 192.168.56.10
+cluster_vip: 192.168.56.200
+cluster_interface: enp0s8

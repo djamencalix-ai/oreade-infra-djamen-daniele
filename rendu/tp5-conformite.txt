@@ -1,0 +1,85 @@
+
+PLAY [Etat attendu des noeuds web Oreade] **************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [n1]
+ok: [n2]
+
+TASK [Collecter l'etat des services] *******************************************
+ok: [n2]
+ok: [n1]
+
+TASK [Appliquer le role web] ***************************************************
+
+TASK [web : Installer les paquets du front web] ********************************
+ok: [n1]
+ok: [n2]
+
+TASK [web : Creer les repertoires web] *****************************************
+ok: [n2] => (item=/var/www/oreade)
+ok: [n1] => (item=/var/www/oreade)
+ok: [n1] => (item=/var/www/oreade/uploads)
+ok: [n2] => (item=/var/www/oreade/uploads)
+
+TASK [web : Deposer la page applicative] ***************************************
+ok: [n1]
+ok: [n2]
+
+TASK [web : Regler les connexions nginx] ***************************************
+ok: [n1]
+ok: [n2]
+
+TASK [web : Deposer la configuration du site] **********************************
+ok: [n1]
+ok: [n2]
+
+TASK [web : Activer le site Oreade] ********************************************
+ok: [n2]
+ok: [n1]
+
+TASK [web : Desactiver le site par defaut] *************************************
+ok: [n2]
+ok: [n1]
+
+TASK [web : Desactiver le demarrage automatique de nginx] **********************
+ok: [n2]
+ok: [n1]
+
+TASK [web : Controler la syntaxe nginx] ****************************************
+skipping: [n1]
+skipping: [n2]
+
+TASK [Appliquer le role monitoring] ********************************************
+
+TASK [monitoring : Installer agent Zabbix] *************************************
+ok: [n2]
+ok: [n1]
+
+TASK [monitoring : Configurer agent Zabbix] ************************************
+ok: [n1] => (item={'key': 'Server', 'value': '192.168.56.10'})
+ok: [n2] => (item={'key': 'Server', 'value': '192.168.56.10'})
+ok: [n2] => (item={'key': 'ServerActive', 'value': '192.168.56.10'})
+ok: [n1] => (item={'key': 'ServerActive', 'value': '192.168.56.10'})
+ok: [n1] => (item={'key': 'Hostname', 'value': 'n1'})
+ok: [n2] => (item={'key': 'Hostname', 'value': 'n2'})
+
+TASK [monitoring : Autoriser la lecture du cluster] ****************************
+ok: [n1]
+ok: [n2]
+
+TASK [monitoring : Deployer les indicateurs du cluster] ************************
+ok: [n1]
+ok: [n2]
+
+TASK [monitoring : Activer agent Zabbix] ***************************************
+ok: [n1]
+ok: [n2]
+
+TASK [monitoring : Charger les indicateurs personnalises] **********************
+ok: [n2]
+ok: [n1]
+
+PLAY RECAP *********************************************************************
+n1                         : ok=16   changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+n2                         : ok=16   changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+

@@ -1,0 +1,2 @@
+UserParameter=cluster.nodes.online,/usr/bin/sudo -n /usr/sbin/crm_node -l 2>/dev/null | /usr/bin/grep -c ' member$' || true
+UserParameter=cluster.vip.local,/usr/sbin/ip -4 addr show dev {{ cluster_interface }} | /usr/bin/grep -c '{{ cluster_vip }}/24' || true

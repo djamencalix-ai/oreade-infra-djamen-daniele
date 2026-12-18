@@ -1,0 +1,6 @@
+---
+- name: Redemarrer agent Zabbix
+  ansible.builtin.service:
+    name: zabbix-agent2
+    state: restarted
+  become: true

@@ -1,0 +1,53 @@
+---
+- name: Installer agent Zabbix
+  ansible.builtin.apt:
+    name: zabbix-agent2
+    state: present
+  become: true
+
+- name: Configurer agent Zabbix
+  ansible.builtin.lineinfile:
+    path: /etc/zabbix/zabbix_agent2.conf
+    regexp: "^{{ item.key }}="
+    line: "{{ item.key }}={{ item.value }}"
+  loop:
+    - { key: Server, value: "{{ zabbix_server_ip }}" }
+    - { key: ServerActive, value: "{{ zabbix_server_ip }}" }
+    - { key: Hostname, value: "{{ inventory_hostname }}" }
+  become: true
+  notify: Redemarrer agent Zabbix
+
+- name: Autoriser la lecture du cluster
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/zabbix-cluster
+    content: "zabbix ALL=(root) NOPASSWD: /usr/sbin/crm_node -l\n"
+    owner: root
+    group: root
+    mode: '0440'
+    validate: '/usr/sbin/visudo -cf %s'
+  become: true
+
+- name: Deployer les indicateurs du cluster
+  ansible.builtin.template:
+    src: cluster.conf.j2
+    dest: /etc/zabbix/zabbix_agent2.d/cluster.conf
+    owner: root
+    group: root
+    mode: '0644'
+  become: true
+  notify: Redemarrer agent Zabbix
+
+- name: Activer agent Zabbix
+  ansible.builtin.service:
+    name: zabbix-agent2
+    state: started
+    enabled: true
+  become: true
+
+- name: Charger les indicateurs personnalises
+  ansible.builtin.lineinfile:
+    path: /etc/zabbix/zabbix_agent2.conf
+    line: Include=/etc/zabbix/zabbix_agent2.d/*.conf
+    state: present
+  become: true
+  notify: Redemarrer agent Zabbix

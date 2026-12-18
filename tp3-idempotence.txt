@@ -1,0 +1,335 @@
+
+PLAY [Etat attendu des noeuds web Oreade] **************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [n2]
+ok: [n1]
+
+TASK [Collecter l'etat des services] *******************************************
+ok: [n2]
+ok: [n1]
+
+TASK [Appliquer le role web] ***************************************************
+
+TASK [web : Installer les paquets du front web] ********************************
+The following NEW packages will be installed:
+  iputils-arping
+0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+changed: [n1]
+The following NEW packages will be installed:
+  iputils-arping
+0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+changed: [n2]
+
+TASK [web : Creer les repertoires web] *****************************************
+--- before
++++ after
+@@ -1,4 +1,4 @@
+ {
+     "path": "/var/www/oreade",
+-    "state": "absent"
++    "state": "directory"
+ }
+
+changed: [n2] => (item=/var/www/oreade)
+--- before
++++ after
+@@ -1,4 +1,4 @@
+ {
+     "path": "/var/www/oreade",
+-    "state": "absent"
++    "state": "directory"
+ }
+
+changed: [n1] => (item=/var/www/oreade)
+--- before
++++ after
+@@ -1,4 +1,4 @@
+ {
+     "path": "/var/www/oreade/uploads",
+-    "state": "absent"
++    "state": "directory"
+ }
+
+changed: [n1] => (item=/var/www/oreade/uploads)
+--- before
++++ after
+@@ -1,4 +1,4 @@
+ {
+     "path": "/var/www/oreade/uploads",
+-    "state": "absent"
++    "state": "directory"
+ }
+
+changed: [n2] => (item=/var/www/oreade/uploads)
+
+TASK [web : Deposer la page applicative] ***************************************
+--- before
++++ after: /home/calix/.ansible/tmp/ansible-local-2179onm2a62p/tmp1136p961/index.html.j2
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html lang="fr">
++<meta charset="utf-8">
++<title>OreadeTrack</title>
++<h1>OreadeTrack — version 1.0</h1>
++<p>Servi par : <strong>n1</strong></p>
++<p>Deploye par Ansible</p>
++</html>
+
+changed: [n1]
+--- before
++++ after: /home/calix/.ansible/tmp/ansible-local-2179onm2a62p/tmps0o0t5sr/index.html.j2
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html lang="fr">
++<meta charset="utf-8">
++<title>OreadeTrack</title>
++<h1>OreadeTrack — version 1.0</h1>
++<p>Servi par : <strong>n2</strong></p>
++<p>Deploye par Ansible</p>
++</html>
+
+changed: [n2]
+
+TASK [web : Regler les connexions nginx] ***************************************
+ok: [n2]
+ok: [n1]
+
+TASK [web : Deposer la configuration du site] **********************************
+--- before
++++ after: /home/calix/.ansible/tmp/ansible-local-2179onm2a62p/tmp822nid22/oreade.conf.j2
+@@ -0,0 +1,20 @@
++# Fichier gere par Ansible
++server {
++    listen 80 default_server;
++    server_name _;
++    root /var/www/oreade;
++    index index.html;
++
++    add_header X-Served-By $hostname always;
++    add_header X-App-Version "1.0" always;
++
++    location /health {
++        access_log off;
++        default_type text/plain;
++        return 200 "ok\n";
++    }
++
++    location /uploads/ {
++        autoindex on;
++    }
++}
+
+changed: [n2]
+--- before
++++ after: /home/calix/.ansible/tmp/ansible-local-2179onm2a62p/tmpds_211bq/oreade.conf.j2
+@@ -0,0 +1,20 @@
++# Fichier gere par Ansible
++server {
++    listen 80 default_server;
++    server_name _;
++    root /var/www/oreade;
++    index index.html;
++
++    add_header X-Served-By $hostname always;
++    add_header X-App-Version "1.0" always;
++
++    location /health {
++        access_log off;
++        default_type text/plain;
++        return 200 "ok\n";
++    }
++
++    location /uploads/ {
++        autoindex on;
++    }
++}
+
+changed: [n1]
+
+TASK [web : Activer le site Oreade] ********************************************
+--- before
++++ after
+@@ -1,4 +1,4 @@
+ {
+     "path": "/etc/nginx/sites-enabled/oreade",
+-    "state": "absent"
++    "state": "link"
+ }
+
+changed: [n1]
+--- before
++++ after
+@@ -1,4 +1,4 @@
+ {
+     "path": "/etc/nginx/sites-enabled/oreade",
+-    "state": "absent"
++    "state": "link"
+ }
+
+changed: [n2]
+
+TASK [web : Desactiver le site par defaut] *************************************
+--- before
++++ after
+@@ -1,4 +1,4 @@
+ {
+     "path": "/etc/nginx/sites-enabled/default",
+-    "state": "link"
++    "state": "absent"
+ }
+
+changed: [n1]
+--- before
++++ after
+@@ -1,4 +1,4 @@
+ {
+     "path": "/etc/nginx/sites-enabled/default",
+-    "state": "link"
++    "state": "absent"
+ }
+
+changed: [n2]
+
+TASK [web : Desactiver le demarrage automatique de nginx] **********************
+ok: [n1]
+ok: [n2]
+
+TASK [web : Controler la syntaxe nginx] ****************************************
+skipping: [n1]
+skipping: [n2]
+
+RUNNING HANDLER [web : Recharger nginx] ****************************************
+skipping: [n2]
+changed: [n1]
+
+PLAY RECAP *********************************************************************
+n1                         : ok=11   changed=7    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+n2                         : ok=10   changed=6    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+
+
+PLAY [Etat attendu des noeuds web Oreade] **************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [n1]
+ok: [n2]
+
+TASK [Collecter l'etat des services] *******************************************
+ok: [n2]
+ok: [n1]
+
+TASK [Appliquer le role web] ***************************************************
+
+TASK [web : Installer les paquets du front web] ********************************
+changed: [n2]
+changed: [n1]
+
+TASK [web : Creer les repertoires web] *****************************************
+changed: [n1] => (item=/var/www/oreade)
+changed: [n2] => (item=/var/www/oreade)
+changed: [n1] => (item=/var/www/oreade/uploads)
+changed: [n2] => (item=/var/www/oreade/uploads)
+
+TASK [web : Deposer la page applicative] ***************************************
+changed: [n2]
+changed: [n1]
+
+TASK [web : Regler les connexions nginx] ***************************************
+ok: [n2]
+ok: [n1]
+
+TASK [web : Deposer la configuration du site] **********************************
+changed: [n2]
+changed: [n1]
+
+TASK [web : Activer le site Oreade] ********************************************
+changed: [n1]
+changed: [n2]
+
+TASK [web : Desactiver le site par defaut] *************************************
+changed: [n1]
+changed: [n2]
+
+TASK [web : Desactiver le demarrage automatique de nginx] **********************
+ok: [n1]
+ok: [n2]
+
+TASK [web : Controler la syntaxe nginx] ****************************************
+ok: [n1]
+ok: [n2]
+
+RUNNING HANDLER [web : Recharger nginx] ****************************************
+skipping: [n2]
+changed: [n1]
+
+PLAY RECAP *********************************************************************
+n1                         : ok=12   changed=7    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+n2                         : ok=11   changed=6    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+PLAY [Etat attendu des noeuds web Oreade] **************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [n2]
+ok: [n1]
+
+TASK [Collecter l'etat des services] *******************************************
+ok: [n2]
+ok: [n1]
+
+TASK [Appliquer le role web] ***************************************************
+
+TASK [web : Installer les paquets du front web] ********************************
+ok: [n1]
+ok: [n2]
+
+TASK [web : Creer les repertoires web] *****************************************
+ok: [n1] => (item=/var/www/oreade)
+ok: [n2] => (item=/var/www/oreade)
+ok: [n1] => (item=/var/www/oreade/uploads)
+ok: [n2] => (item=/var/www/oreade/uploads)
+
+TASK [web : Deposer la page applicative] ***************************************
+ok: [n2]
+ok: [n1]
+
+TASK [web : Regler les connexions nginx] ***************************************
+ok: [n1]
+ok: [n2]
+
+TASK [web : Deposer la configuration du site] **********************************
+ok: [n1]
+ok: [n2]
+
+TASK [web : Activer le site Oreade] ********************************************
+ok: [n1]
+ok: [n2]
+
+TASK [web : Desactiver le site par defaut] *************************************
+ok: [n1]
+ok: [n2]
+
+TASK [web : Desactiver le demarrage automatique de nginx] **********************
+ok: [n2]
+ok: [n1]
+
+TASK [web : Controler la syntaxe nginx] ****************************************
+ok: [n1]
+ok: [n2]
+
+PLAY RECAP *********************************************************************
+n1                         : ok=11   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+n2                         : ok=11   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+HTTP/1.1 200 OK
+Server: nginx/1.22.1
+Date: Wed, 16 Dec 2026 10:22:02 GMT
+Content-Type: text/html
+Content-Length: 194
+Last-Modified: Wed, 16 Dec 2026 10:08:46 GMT
+Connection: keep-alive
+ETag: "6b22632e-c2"
+X-Served-By: n1
+X-App-Version: 1.0
+Accept-Ranges: bytes
+

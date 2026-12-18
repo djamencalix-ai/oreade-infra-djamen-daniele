@@ -1,0 +1,13 @@
+2026-12-18 02:21:36 | TEST | OreadeTrack | Notification OK
+2026-12-18 11:01:13 | {ALERT.SENDTO} | {ALERT.SUBJECT} | {ALERT.MESSAGE}
+2026-12-18 11:04:09 | {ALERT.SENDTO} | {ALERT.SUBJECT} | {ALERT.MESSAGE}
+2026-12-18 11:28:32 | OreadeTrack | PROBLEM - OreadeTrack - Cluster dégradé | Host: n2
+Severity: High
+Date: 2026.12.18
+Time: 11:28:31
+Status: PROBLEM
+2026-12-18 12:29:41 | OreadeTrack | RESOLVED - OreadeTrack - Cluster dégradé | Host: n2
+Recovery date: 2026.12.18
+Recovery time: 12:29:41
+Duration: 1h 1m 10s
+Status: RESOLVED

@@ -1,0 +1,62 @@
+---
+- name: Mise a jour applicative en rolling
+  hosts: web
+  serial: 1
+  max_fail_percentage: 0
+  gather_facts: true
+
+  tasks:
+    - name: Verifier le quorum
+      ansible.builtin.command: crm_mon -1
+      register: crm_before
+      changed_when: false
+
+    - name: Verifier la sante du cluster
+      ansible.builtin.assert:
+        that:
+          - "'partition with quorum' in crm_before.stdout"
+          - "'OFFLINE' not in crm_before.stdout"
+
+    - name: Sortir le noeud du service
+      ansible.builtin.command: "pcs node standby {{ inventory_hostname }}"
+      changed_when: true
+
+    - name: Attendre le deplacement des ressources
+      ansible.builtin.command: crm_resource --wait
+      changed_when: false
+
+    - name: Verifier que nginx est arrete
+      ansible.builtin.command: systemctl is-active nginx
+      register: nginx_state
+      failed_when: nginx_state.rc != 3
+      changed_when: false
+
+    - name: Collecter l'etat des services
+      ansible.builtin.service_facts:
+
+    - name: Deployer la nouvelle version
+      ansible.builtin.include_role:
+        name: web
+
+    - name: Remettre le noeud en service
+      ansible.builtin.command: "pcs node unstandby {{ inventory_hostname }}"
+      changed_when: true
+
+    - name: Attendre la stabilisation
+      ansible.builtin.command: crm_resource --wait
+      changed_when: false
+
+    - name: Controler la VIP
+      ansible.builtin.uri:
+        url: "http://{{ oreade_vip }}/health"
+        return_content: true
+      delegate_to: localhost
+      become: false
+      register: vip_check
+      retries: 10
+      delay: 2
+      until: vip_check.status is defined and vip_check.status == 200
+
+    - name: Tracer la mise a jour
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} a jour en version {{ oreade_app_version }}, VIP OK"
